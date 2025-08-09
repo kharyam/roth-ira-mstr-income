@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roth IRA Investment Scenario Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .control-group {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid #e1e8ed;
+        }
+        
+        .control-group h3 {
+            color: #34495e;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+        
+        .input-row label {
+            flex: 1;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .slider-container {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .result-card h4 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .result-card .value {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .result-card .subtext {
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-wrapper {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        
+        th, td {
+            padding: 12px 8px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .percentage {
+            color: #27ae60;
+            font-weight: 500;
+        }
+        
+        .help-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+            cursor: help;
+            position: relative;
+            vertical-align: middle;
+        }
+        
+        .help-icon:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: normal;
+            white-space: nowrap;
+            max-width: 300px;
+            white-space: normal;
+            width: max-content;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .help-icon:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.9);
+            z-index: 1001;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #2c3e50;
+            border-bottom-color: #3498db;
+        }
+        
+        .tab:hover {
+            background: #e9ecef;
+        }
+        
+        .tab.active:hover {
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .strategy-docs {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            line-height: 1.6;
+        }
+        
+        .strategy-docs h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .strategy-docs h3 {
+            color: #34495e;
+            margin: 25px 0 15px 0;
+            font-size: 1.3em;
+        }
+        
+        .strategy-docs ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+        
+        .strategy-docs li {
+            margin: 8px 0;
+        }
+        
+        .strategy-docs .highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .strategy-docs .example {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .strategy-docs .warning {
+            background: #fef9e7;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #f39c12;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            .tabs {
+                flex-direction: column;
+            }
+            .help-icon:hover::after {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                max-width: 90vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Roth IRA Investment Scenario Calculator</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('calculator')">📊 Calculator</button>
+            <button class="tab" onclick="switchTab('strategy')">📚 Strategy Guide</button>
+        </div>
+        
+        <div id="calculator" class="tab-content active">
+        
+        <div class="controls-grid">
+            <div class="control-group">
+                <h3>💰 Portfolio Settings</h3>
+                <div class="input-row">
+                    <label>Current Roth IRA Value: <span class="help-icon" data-tooltip="Your current Roth IRA balance. This is the starting amount for all calculations.">?</span></label>
+                    <div class="slider-container">
+                        <span>$</span>
+                        <input type="number" id="currentValue" value="100000" min="0" step="1000">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>Time Horizon (years): <span class="help-icon" data-tooltip="How many years until you need to start taking income. Longer horizons allow more growth.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="timeHorizon" min="1" max="40" value="12">
+                        <input type="number" id="timeHorizonValue" value="12" min="1" max="40">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>📊 Asset Allocation</h3>
+                <div class="input-row">
+                    <label>MSTR %: <span class="help-icon" data-tooltip="MicroStrategy stock with Bitcoin treasury. Higher volatility but potential for greater returns due to leverage and premium.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="mstrAlloc" min="0" max="100" value="80">
+                        <input type="number" id="mstrAllocValue" value="80" min="0" max="100">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>Bitcoin ETF (IBIT) %: <span class="help-icon" data-tooltip="Direct Bitcoin exposure through ETF. Tracks Bitcoin price with lower volatility than MSTR.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="ibitAlloc" min="0" max="100" value="20">
+                        <input type="number" id="ibitAllocValue" value="20" min="0" max="100">
+                        <span>%</span>
+                    </div>
+                </div>                
+                <div class="input-row">
+                    <label>Income ETF (STRC/SCHD) %: <span class="help-icon" data-tooltip="High-yield income ETF for generating monthly dividends. STRC offers 6-10% yields through covered call strategies.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="schdAlloc" min="0" max="100" value="0">
+                        <input type="number" id="schdAllocValue" value="0" min="0" max="100">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>Other (S&P 500) %: <span class="help-icon" data-tooltip="Broad market exposure for diversification. Represents traditional stock market growth.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="otherAlloc" min="0" max="100" value="10">
+                        <input type="number" id="otherAllocValue" value="10" min="0" max="100">
+                        <span>%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>📈 Return Assumptions</h3>
+                <div class="input-row">
+                    <label>Bitcoin CAGR %: <span class="help-icon" data-tooltip="Expected annual growth rate for Bitcoin. Historical average is 25-40%, but use conservative estimates for planning.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="bitcoinReturn" min="0" max="50" value="25">
+                        <input type="number" id="bitcoinReturnValue" value="25" min="0" max="50">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>MSTR Outperformance %: <span class="help-icon" data-tooltip="Expected annual outperformance of MSTR vs Bitcoin due to leverage and strategy. Use presets or set custom value.">?</span></label>
+                    <div class="slider-container">
+                        <button onclick="setOutperformance(2)" style="padding: 4px 8px; margin-right: 5px; font-size: 0.8em;">Conservative (2%)</button>
+                        <button onclick="setOutperformance(7)" style="padding: 4px 8px; margin-right: 5px; font-size: 0.8em;">Base (7%)</button>
+                        <button onclick="setOutperformance(12)" style="padding: 4px 8px; margin-right: 10px; font-size: 0.8em;">Bull (12%)</button>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label></label>
+                    <div class="slider-container">
+                        <input type="range" id="mstrOutperformance" min="0" max="20" value="7">
+                        <input type="number" id="mstrOutperformanceValue" value="7" min="0" max="20">
+                        <span>%</span>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <label>MSTR Beta Adjustment %: <span class="help-icon" data-tooltip="Additional volatility-based return adjustment for MSTR vs Bitcoin. 0% = same returns as Bitcoin. Positive values reflect higher volatility premium, negative values reflect volatility drag.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="mstrBeta" min="-10" max="10" value="0">
+                        <input type="number" id="mstrBetaValue" value="0" min="-10" max="10">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>Income ETF Return %: <span class="help-icon" data-tooltip="Total return (growth + dividends) for income ETF. STRC typically provides 8-15% total returns.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="schdReturn" min="0" max="15" value="8">
+                        <input type="number" id="schdReturnValue" value="8" min="0" max="15">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>S&P 500 Return %: <span class="help-icon" data-tooltip="Expected annual return for S&P 500. Historical average is ~10%, but adjust based on your expectations.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="sp500Return" min="0" max="20" value="10">
+                        <input type="number" id="sp500ReturnValue" value="10" min="0" max="20">
+                        <span>%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>💸 Income Strategy</h3>
+                <div class="input-row">
+                    <label>Convert to Income ETF at Year: <span class="help-icon" data-tooltip="When to convert growth assets (IBIT/MSTR) to income-generating ETFs. Earlier = more income, Later = more growth.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="conversionYear" min="5" max="30" value="12">
+                        <input type="number" id="conversionYearValue" value="12" min="5" max="30">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>% to Convert: <span class="help-icon" data-tooltip="What percentage of growth assets to convert to income ETFs. 100% = maximum income, 0% = continued growth.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="conversionPercent" min="0" max="100" value="50">
+                        <input type="number" id="conversionPercentValue" value="50" min="0" max="100">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <label>Income ETF Yield %: <span class="help-icon" data-tooltip="Annual dividend yield from income ETF. STRC typically yields 6-10% through covered call strategies.">?</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="schdYield" min="2" max="10" value="8">
+                        <input type="number" id="schdYieldValue" value="8" min="2" max="10">
+                        <span>%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="results-grid">
+            <div class="result-card">
+                <h4>Final Portfolio Value</h4>
+                <div class="value" id="finalValue">$0</div>
+                <div class="subtext">After <span id="yearsText">15</span> years</div>
+            </div>
+            <div class="result-card">
+                <h4>Annual Tax-Free Income</h4>
+                <div class="value" id="annualIncome">$0</div>
+                <div class="subtext">From income ETF dividends</div>
+            </div>
+            <div class="result-card">
+                <h4>Monthly Tax-Free Income</h4>
+                <div class="value" id="monthlyIncome">$0</div>
+                <div class="subtext">Passive income stream</div>
+            </div>
+            <div class="result-card">
+                <h4>Total Return</h4>
+                <div class="value" id="totalReturn">0%</div>
+                <div class="subtext">Portfolio appreciation</div>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-wrapper">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Portfolio Growth Over Time</h3>
+                <canvas id="growthChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Final Asset Allocation</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <h3 style="margin-bottom: 20px; color: #2c3e50;">Year-by-Year Breakdown</h3>
+            <table id="yearlyTable">
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>IBIT Value</th>
+                        <th>MSTR Value</th>
+                        <th>Income ETF Value</th>
+                        <th>S&P 500 Value</th>
+                        <th>Total Value</th>
+                        <th>Annual Income</th>
+                    </tr>
+                </thead>
+                <tbody id="yearlyTableBody">
+                </tbody>
+            </table>
+        </div>
+        </div>
+        
+        <div id="strategy" class="tab-content">
+            <div class="strategy-docs">
+                <h2>🎯 Roth IRA Tax-Free Income Strategy</h2>
+                
+                <div class="highlight">
+                    <strong>🚀 Strategy Goal:</strong> Maximize tax-free income in retirement by leveraging high-growth assets (Bitcoin/MSTR) during accumulation years, then converting to high-yield income ETFs (like STRC) for sustainable monthly tax-free income.
+                </div>
+                
+                <h3>📋 Strategy Overview</h3>
+                <p>This strategy takes advantage of the Roth IRA's unique tax benefits to create a powerful income-generating machine for retirement. The approach is built on two phases:</p>
+                
+                <ul>
+                    <li><strong>Growth Phase (Years 1-12):</strong> Heavy allocation to high-growth assets like Bitcoin ETFs and MSTR</li>
+                    <li><strong>Income Phase (Years 12+):</strong> Convert growth assets to high-yield income ETFs for monthly distributions</li>
+                </ul>
+                
+                <h3>🔥 Why This Strategy Works</h3>
+                <ul>
+                    <li><strong>Tax-Free Growth:</strong> All gains in your Roth IRA are tax-free forever</li>
+                    <li><strong>Tax-Free Income:</strong> Dividends and distributions are never taxed</li>
+                    <li><strong>No RMDs:</strong> Unlike traditional IRAs, you're never forced to take distributions</li>
+                    <li><strong>High-Growth Potential:</strong> Bitcoin and MSTR can provide exponential growth during accumulation</li>
+                    <li><strong>Income Conversion:</strong> Convert to high-yield ETFs when you need income</li>
+                </ul>
+                
+                <h3>📊 Asset Allocation Strategy</h3>
+                
+                <h4>🚀 Growth Assets (70% allocation during accumulation)</h4>
+                <ul>
+                    <li><strong>Bitcoin ETF (IBIT):</strong> Direct Bitcoin exposure with lower volatility than MSTR</li>
+                    <li><strong>MicroStrategy (MSTR):</strong> Leveraged Bitcoin play with potential for higher returns</li>
+                </ul>
+                
+                <h4>💰 Income Assets (30% allocation, increased during income phase)</h4>
+                <ul>
+                    <li><strong>Income ETFs (STRC):</strong> High-yield covered call strategies yielding 6-10%</li>
+                    <li><strong>S&P 500:</strong> Traditional diversification and steady growth</li>
+                </ul>
+                
+                <div class="example">
+                    <strong>📈 Example Scenario:</strong><br>
+                    Starting with $126,408 in your Roth IRA:<br>
+                    • Years 1-12: 70% Bitcoin/MSTR growth at 25-35% CAGR<br>
+                    • Year 12: Convert 50% of growth assets to STRC<br>
+                    • Result: $50,000-100,000+ in annual tax-free income
+                </div>
+                
+                <h3>⚡ Key Strategy Components</h3>
+                
+                <h4>🎯 Conversion Strategy</h4>
+                <p>The magic happens when you convert high-growth assets to income-producing assets:</p>
+                <ul>
+                    <li><strong>Timing:</strong> Convert when you approach retirement (typically years 10-15)</li>
+                    <li><strong>Percentage:</strong> Convert 50-100% based on income needs vs continued growth desires</li>
+                    <li><strong>Tax Implications:</strong> Zero taxes on conversions within Roth IRA</li>
+                </ul>
+                
+                <h4>💎 Asset Selection Rationale</h4>
+                <ul>
+                    <li><strong>Bitcoin ETF:</strong> 25-40% historical CAGR, becoming mainstream asset class</li>
+                    <li><strong>MSTR:</strong> Premium over Bitcoin due to leverage and corporate strategy (measured by mNAV)</li>
+                    <li><strong>STRC:</strong> 6-10% yield through covered call strategies on S&P 500</li>
+                    <li><strong>S&P 500:</strong> Diversification and 10% historical returns</li>
+                </ul>
+                
+                <h3>💡 Advanced Strategies</h3>
+                
+                <h4>🔄 Dynamic Rebalancing</h4>
+                <ul>
+                    <li>Rebalance annually to maintain target allocations</li>
+                    <li>Take profits from outperforming assets tax-free</li>
+                    <li>Dollar-cost average into positions over time</li>
+                </ul>
+                
+                <h4>📅 Timing Considerations</h4>
+                <ul>
+                    <li><strong>Early Career:</strong> Maximum growth allocation (80-90% Bitcoin/MSTR)</li>
+                    <li><strong>Mid Career:</strong> Balanced approach (60-70% growth assets)</li>
+                    <li><strong>Pre-Retirement:</strong> Begin converting to income assets</li>
+                    <li><strong>Retirement:</strong> Focus on sustainable 4-6% withdrawal through dividends</li>
+                </ul>
+                
+                <h3>🎯 Income Generation Examples</h3>
+                
+                <div class="example">
+                    <strong>Conservative Scenario:</strong><br>
+                    $500,000 portfolio → $30,000-50,000 annual tax-free income<br><br>
+                    
+                    <strong>Aggressive Scenario:</strong><br>
+                    $2,000,000 portfolio → $120,000-200,000 annual tax-free income<br><br>
+                    
+                    <strong>All income is completely tax-free for life!</strong>
+                </div>
+                
+                <h3>⚠️ Risk Management</h3>
+                
+                <div class="warning">
+                    <strong>Important Considerations:</strong><br>
+                    • Bitcoin/MSTR are volatile - expect 50%+ swings<br>
+                    • Diversify across multiple asset classes<br>
+                    • Don't invest more than you can afford to lose<br>
+                    • Consider your risk tolerance and timeline<br>
+                    • This strategy works best with long time horizons (10+ years)
+                </div>
+                
+                <h3>🏆 Why This Beats Traditional Approaches</h3>
+                
+                <ul>
+                    <li><strong>vs Traditional 401k:</strong> Tax-free vs taxable income in retirement</li>
+                    <li><strong>vs Taxable Accounts:</strong> No taxes on dividends, capital gains, or rebalancing</li>
+                    <li><strong>vs Conservative Portfolios:</strong> Higher growth potential during accumulation</li>
+                    <li><strong>vs Single Asset:</strong> Flexibility to convert between growth and income</li>
+                </ul>
+                
+                <h3>📚 Getting Started</h3>
+                
+                <ol>
+                    <li><strong>Maximize Contributions:</strong> Contribute $7,000 annually ($8,000 if 50+)</li>
+                    <li><strong>Choose Allocations:</strong> Start with suggested defaults, adjust based on risk tolerance</li>
+                    <li><strong>Set Timeline:</strong> Plan your conversion strategy based on retirement timeline</li>
+                    <li><strong>Monitor & Adjust:</strong> Review quarterly, rebalance annually</li>
+                    <li><strong>Stay Disciplined:</strong> Stick to the plan through market volatility</li>
+                </ol>
+                
+                <div class="highlight">
+                    <strong>💰 Bottom Line:</strong> This strategy can potentially generate $50,000-200,000+ in annual tax-free income for life, all starting with your current Roth IRA balance. The key is time, compound growth, and the power of tax-free investing.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for charts
+        let growthChart, pieChart;
+        
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+        
+        // Initialize all event listeners
+        function initializeEventListeners() {
+            const inputs = [
+                'currentValue', 'timeHorizon', 'ibitAlloc', 'mstrAlloc', 'schdAlloc', 'otherAlloc',
+                'bitcoinReturn', 'mstrOutperformance', 'mstrBeta', 'schdReturn', 'sp500Return', 
+                'conversionYear', 'conversionPercent', 'schdYield'
+            ];
+            
+            inputs.forEach(id => {
+                const element = document.getElementById(id);
+                const valueElement = document.getElementById(id + 'Value');
+                
+                if (element) {
+                    element.addEventListener('input', function() {
+                        if (valueElement && element.type === 'range') {
+                            valueElement.value = element.value;
+                        }
+                        normalizeAllocations(id);
+                        calculate();
+                    });
+                }
+                
+                if (valueElement && element.type === 'range') {
+                    valueElement.addEventListener('input', function() {
+                        element.value = valueElement.value;
+                        normalizeAllocations(id);
+                        calculate();
+                    });
+                }
+            });
+        }
+        
+        // Normalize allocations to 100%
+        function normalizeAllocations(changedId) {
+            if (!changedId.includes('Alloc')) return;
+            
+            const allocIds = ['ibitAlloc', 'mstrAlloc', 'schdAlloc', 'otherAlloc'];
+            const total = allocIds.reduce((sum, id) => {
+                return sum + parseFloat(document.getElementById(id).value || 0);
+            }, 0);
+            
+            if (total > 100) {
+                const excess = total - 100;
+                const others = allocIds.filter(id => id !== changedId);
+                
+                others.forEach(id => {
+                    const current = parseFloat(document.getElementById(id).value);
+                    const reduction = Math.min(current, excess / others.length);
+                    const newValue = Math.max(0, current - reduction);
+                    
+                    document.getElementById(id).value = newValue;
+                    document.getElementById(id + 'Value').value = newValue;
+                });
+            }
+        }
+        
+        // Main calculation function
+        function calculate() {
+            const inputs = getInputValues();
+            const yearlyData = calculateYearlyGrowth(inputs);
+            
+            updateResults(yearlyData, inputs);
+            updateCharts(yearlyData, inputs);
+            updateTable(yearlyData);
+        }
+        
+        
+        // Get all input values
+        function getInputValues() {
+            return {
+                currentValue: parseFloat(document.getElementById('currentValue').value),
+                timeHorizon: parseInt(document.getElementById('timeHorizon').value),
+                ibitAlloc: parseFloat(document.getElementById('ibitAlloc').value) / 100,
+                mstrAlloc: parseFloat(document.getElementById('mstrAlloc').value) / 100,
+                schdAlloc: parseFloat(document.getElementById('schdAlloc').value) / 100,
+                otherAlloc: parseFloat(document.getElementById('otherAlloc').value) / 100,
+                bitcoinReturn: parseFloat(document.getElementById('bitcoinReturn').value) / 100,
+                mstrOutperformance: parseFloat(document.getElementById('mstrOutperformance').value) / 100 || 0,
+                mstrBeta: parseFloat(document.getElementById('mstrBeta').value) / 100,
+                schdReturn: parseFloat(document.getElementById('schdReturn').value) / 100,
+                sp500Return: parseFloat(document.getElementById('sp500Return').value) / 100,
+                conversionYear: parseInt(document.getElementById('conversionYear').value),
+                conversionPercent: parseFloat(document.getElementById('conversionPercent').value) / 100,
+                schdYield: parseFloat(document.getElementById('schdYield').value) / 100
+            };
+        }
+        
+        // Calculate yearly growth with conversion strategy - FIXED MSTR CALCULATION
+        function calculateYearlyGrowth(inputs) {
+            const data = [];
+            let ibitValue = inputs.currentValue * inputs.ibitAlloc;
+            
+            // MSTR: Keep starting value as allocated amount, but calculate effective Bitcoin exposure
+            let mstrValue = inputs.currentValue * inputs.mstrAlloc;
+            const mNAV = 1 + inputs.mstrPremium;
+            
+            let schdValue = inputs.currentValue * inputs.schdAlloc;
+            let otherValue = inputs.currentValue * inputs.otherAlloc;
+            
+            for (let year = 0; year <= inputs.timeHorizon; year++) {
+                // Apply conversion strategy
+                if (year === inputs.conversionYear) {
+                    const totalToConvert = (ibitValue + mstrValue) * inputs.conversionPercent;
+                    
+                    // Reduce IBIT and MSTR proportionally
+                    const ibitReduction = ibitValue * inputs.conversionPercent;
+                    const mstrReduction = mstrValue * inputs.conversionPercent;
+                    
+                    ibitValue -= ibitReduction;
+                    mstrValue -= mstrReduction;
+                    schdValue += totalToConvert;
+                }
+                
+                // Calculate annual income from Income ETF
+                const annualIncome = schdValue * inputs.schdYield;
+                
+                // Store current year data
+                data.push({
+                    year: year,
+                    ibitValue: ibitValue,
+                    mstrValue: mstrValue,
+                    schdValue: schdValue,
+                    otherValue: otherValue,
+                    totalValue: ibitValue + mstrValue + schdValue + otherValue,
+                    annualIncome: annualIncome
+                });
+                
+                // Apply growth for next year (if not the last year)
+                if (year < inputs.timeHorizon) {
+                    ibitValue *= (1 + inputs.bitcoinReturn);
+                    
+                    mstrValue *= (1 + inputs.bitcoinReturn + inputs.mstrOutperformance + inputs.mstrBeta);
+                    
+                    schdValue *= (1 + inputs.schdReturn);
+                    otherValue *= (1 + inputs.sp500Return);
+                }
+            }
+            
+            return data;
+        }
+        
+        // Update result cards
+        function updateResults(yearlyData, inputs) {
+            const finalYear = yearlyData[yearlyData.length - 1];
+            const initialValue = inputs.currentValue;
+            
+            document.getElementById('finalValue').textContent = 
+                '$' + finalYear.totalValue.toLocaleString('en-US', {maximumFractionDigits: 0});
+            
+            document.getElementById('annualIncome').textContent = 
+                '$' + finalYear.annualIncome.toLocaleString('en-US', {maximumFractionDigits: 0});
+            
+            document.getElementById('monthlyIncome').textContent = 
+                '$' + (finalYear.annualIncome / 12).toLocaleString('en-US', {maximumFractionDigits: 0});
+            
+            const totalReturn = ((finalYear.totalValue - initialValue) / initialValue) * 100;
+            document.getElementById('totalReturn').textContent = 
+                totalReturn.toLocaleString('en-US', {maximumFractionDigits: 1}) + '%';
+            
+            document.getElementById('yearsText').textContent = inputs.timeHorizon;
+        }
+        
+        // Update charts
+        function updateCharts(yearlyData, inputs) {
+            updateGrowthChart(yearlyData);
+            updatePieChart(yearlyData[yearlyData.length - 1]);
+        }
+        
+        // Update growth chart
+        function updateGrowthChart(yearlyData) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            if (growthChart) {
+                growthChart.destroy();
+            }
+            
+            growthChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: yearlyData.map(function(d) { return 'Year ' + d.year; }),
+                    datasets: [
+                        {
+                            label: 'Bitcoin ETF (IBIT)',
+                            data: yearlyData.map(function(d) { return d.ibitValue; }),
+                            borderColor: '#f39c12',
+                            backgroundColor: 'rgba(243, 156, 18, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'MSTR',
+                            data: yearlyData.map(function(d) { return d.mstrValue; }),
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Income ETF',
+                            data: yearlyData.map(function(d) { return d.schdValue; }),
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'S&P 500',
+                            data: yearlyData.map(function(d) { return d.otherValue; }),
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Total Portfolio',
+                            data: yearlyData.map(function(d) { return d.totalValue; }),
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'rgba(155, 89, 182, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ':  '+ 
+                                           context.parsed.y.toLocaleString('en-US', {maximumFractionDigits: 0});
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update pie chart
+        function updatePieChart(finalData) {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+            
+            if (pieChart) {
+                pieChart.destroy();
+            }
+            
+            pieChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bitcoin ETF (IBIT)', 'MSTR', 'Income ETF', 'S&P 500'],
+                    datasets: [{
+                        data: [
+                            finalData.ibitValue,
+                            finalData.mstrValue,
+                            finalData.schdValue,
+                            finalData.otherValue
+                        ],
+                        backgroundColor: [
+                            '#f39c12',
+                            '#e74c3c',
+                            '#27ae60',
+                            '#3498db'
+                        ],
+                        borderWidth: 3,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return context.label + ':'  + value.toLocaleString('en-US', {maximumFractionDigits: 0}) + 
+                                           ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update yearly breakdown table
+        function updateTable(yearlyData) {
+            const tbody = document.getElementById('yearlyTableBody');
+            tbody.innerHTML = '';
+            
+            yearlyData.forEach((data, index) => {
+                if (index % 2 === 0 || index === yearlyData.length - 1) {
+                    const row = tbody.insertRow();
+                    row.innerHTML = 
+                        '<td>' + data.year + '</td>' +
+                        '<td>' + data.ibitValue.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</td>' +
+                        '<td>' + data.mstrValue.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</td>' +
+                        '<td>' + data.schdValue.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</td>' +
+                        '<td>' + data.otherValue.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</td>' +
+                        '<td><strong>' + data.totalValue.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</strong></td>' +
+                        '<td class="percentage">' + data.annualIncome.toLocaleString('en-US', {maximumFractionDigits: 0}) + '</td>';
+                }
+            });
+        }
+
+        function setOutperformance(value) {
+            document.getElementById('mstrOutperformance').value = value;
+            document.getElementById('mstrOutperformanceValue').value = value;
+            calculate();
+        }
+        
+        // Initialize the calculator
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            calculate();
+        });
+    </script>
+</body>
+</html>
